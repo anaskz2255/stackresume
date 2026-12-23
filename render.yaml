@@ -1,21 +1,17 @@
-# This Blueprint uses a paid Render compute plan and persistent disk.
+# Free instances lose their local database whenever they spin down or restart.
 services:
   - type: web
-    name: stackresume-omniai
+    name: stackresume-omniai-free
     runtime: docker
-    plan: 0.5c-512mb
+    plan: free
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
-    disk:
-      name: stackresume-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: PORT
         value: "8000"
       - key: DATABASE_URL
-        value: sqlite+aiosqlite:////data/resume_builder.db
+        value: sqlite+aiosqlite:////tmp/resume_builder.db
       - key: AUTH_ENABLED
         value: "true"
       - key: AUTH_USERNAME
