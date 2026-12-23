@@ -42,11 +42,17 @@ def get_llm(provider: str | None = None, model: str | None = None) -> BaseChatMo
 
     if provider == "custom":
         from langchain_openai import ChatOpenAI
+        options = {}
+        if settings.openai_use_responses_api:
+            options["use_responses_api"] = True
+        if settings.openai_custom_headers:
+            options["default_headers"] = settings.openai_custom_headers
         return ChatOpenAI(
             model=model or "gpt-4o",
             temperature=temp,
             api_key=settings.openai_api_key,
             base_url=settings.openai_base_url or None,
+            **options,
         )
 
     raise ValueError(f"Unsupported provider: {provider}")

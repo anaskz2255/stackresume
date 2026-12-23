@@ -32,6 +32,9 @@ class Settings(BaseSettings):
 
     # Custom / OpenAI-compatible provider base URL (editable in-app)
     openai_base_url: Optional[str] = None
+    # Deployment-only options for custom providers.
+    openai_use_responses_api: bool = False
+    openai_custom_headers: dict[str, str] = {}
 
     # LangSmith tracing (optional)
     langsmith_api_key: Optional[str] = None

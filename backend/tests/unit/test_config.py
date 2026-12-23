@@ -25,6 +25,16 @@ def test_settings_extra_env_is_ignored(monkeypatch):
     Settings(_env_file=None)  # should not raise
 
 
+def test_custom_provider_environment_options(monkeypatch):
+    from app.config import Settings
+
+    monkeypatch.setenv("OPENAI_USE_RESPONSES_API", "true")
+    monkeypatch.setenv("OPENAI_CUSTOM_HEADERS", '{"x-example":"value"}')
+    s = Settings(_env_file=None)
+    assert s.openai_use_responses_api is True
+    assert s.openai_custom_headers == {"x-example": "value"}
+
+
 @pytest.mark.parametrize(
     "raw, auth, expected",
     [

@@ -23,6 +23,8 @@ services:
 
       # ── Custom OpenAI-compatible endpoint (only used when LLM_PROVIDER=custom) ─
       - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - OPENAI_USE_RESPONSES_API=${OPENAI_USE_RESPONSES_API:-false}
+      - OPENAI_CUSTOM_HEADERS
 
       # ── Ollama (optional — point at a host-installed Ollama server) ────────
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}

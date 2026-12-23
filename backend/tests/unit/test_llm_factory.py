@@ -63,3 +63,51 @@ def test_custom_provider_uses_openai_compatible(monkeypatch):
     llm = get_llm(provider="custom", model="my-model")
     # Custom uses ChatOpenAI under the hood.
     assert type(llm).__name__ == "ChatOpenAI"
+
+
+@pytest.mark.parametrize("responses", [False, True])
+def test_custom_provider_request_format_and_headers(monkeypatch, responses):
+    """Exercise the SDK request locally, without sending a provider request."""
+    import json
+    import httpx
+    from langchain_core.messages import HumanMessage
+    from app.agents.graph import _content_to_text
+    from app.agents.llm_factory import get_llm
+    from app.config import settings
+
+    requests = []
+
+    def fake_send(client, request, **kwargs):
+        requests.append(request)
+        if responses:
+            body = {
+                "id": "resp_test", "object": "response", "created_at": 1,
+                "model": "test-model", "status": "completed",
+                "output": [{"id": "msg_test", "type": "message", "role": "assistant",
+                            "status": "completed", "content": [{"type": "output_text",
+                            "text": "hello", "annotations": []}]}],
+            }
+        else:
+            body = {
+                "id": "chat_test", "object": "chat.completion", "created": 1,
+                "model": "test-model", "choices": [{"index": 0, "finish_reason": "stop",
+                    "message": {"role": "assistant", "content": "hello"}}],
+            }
+        return httpx.Response(200, json=body, request=request)
+
+    monkeypatch.setattr(httpx.Client, "send", fake_send)
+    monkeypatch.setattr(settings, "openai_api_key", "sk-fake")
+    monkeypatch.setattr(settings, "openai_base_url", "https://provider.example/v1")
+    monkeypatch.setattr(settings, "openai_use_responses_api", responses)
+    monkeypatch.setattr(settings, "openai_custom_headers", {"x-example": "value"})
+
+    reply = get_llm(provider="custom", model="test-model").invoke([HumanMessage(content="ping")])
+    assert _content_to_text(reply.content) == "hello"
+    assert len(requests) == 1
+    request = requests[0]
+    assert request.url.path == ("/v1/responses" if responses else "/v1/chat/completions")
+    assert request.headers["authorization"] == "Bearer sk-fake"
+    assert request.headers["x-example"] == "value"
+    payload = json.loads(request.content)
+    assert payload["model"] == "test-model"
+    assert ("input" if responses else "messages") in payload

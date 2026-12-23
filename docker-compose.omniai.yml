@@ -1,0 +1,10 @@
+# Set OPENAI_API_KEY and LLM_MODEL in the host environment or .env, then run:
+# docker compose -f docker-compose.yml -f docker-compose.omniai.yml up --build
+services:
+  backend:
+    environment:
+      LLM_PROVIDER: custom
+      LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL to a model available on the provider}
+      OPENAI_BASE_URL: https://sub.omniai.cc/v1
+      OPENAI_USE_RESPONSES_API: "true"
+      OPENAI_CUSTOM_HEADERS: '{"x-openai-actor-authorization":"local-image-extension"}'

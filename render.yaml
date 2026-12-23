@@ -1,0 +1,36 @@
+# This Blueprint uses a paid Render compute plan and persistent disk.
+services:
+  - type: web
+    name: stackresume-omniai
+    runtime: docker
+    plan: 0.5c-512mb
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    disk:
+      name: stackresume-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:////data/resume_builder.db
+      - key: AUTH_ENABLED
+        value: "true"
+      - key: AUTH_USERNAME
+        value: admin
+      - key: AUTH_PASSWORD
+        sync: false
+      - key: LLM_PROVIDER
+        value: custom
+      - key: LLM_MODEL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_BASE_URL
+        value: https://sub.omniai.cc/v1
+      - key: OPENAI_USE_RESPONSES_API
+        value: "true"
+      - key: OPENAI_CUSTOM_HEADERS
+        value: '{"x-openai-actor-authorization":"local-image-extension"}'
